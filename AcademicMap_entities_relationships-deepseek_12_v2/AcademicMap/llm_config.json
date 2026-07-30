@@ -1,0 +1,10 @@
+{
+  "provider": "openai",
+  "model": "deepseek-v4-pro",
+  "embedding_model": "mxbai-embed-large",
+  "api_key_env": "OPENAI_API_KEY",
+  "base_url_env": "OPENAI_BASE_URL",
+  "embedding_api_key_env": "EMBEDDING_API_KEY",
+  "embedding_base_url_env": "EMBEDDING_BASE_URL",
+  "timeout": 240
+}

@@ -1,0 +1,511 @@
+
+
+import json
+import logging
+import os
+import random
+import re
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+# ──────────────────────────────────────────────
+# 配置
+# ──────────────────────────────────────────────
+OLLAMA_BASE_URL = "http://localhost:11434/v1"
+OLLAMA_API_KEY = "ollama"
+MODEL_NAME = "deepseek-r1:32b"
+
+# 含 progress.json 的目录（相对本脚本所在目录），须由 Step1 或其它方式事先生成
+STEP2_RUN_DIR = "output_v0/1"
+
+KEYWORDS_OUT = "keywords.txt"
+KEYWORDS_RAW_OUT = "keywords_raw.txt"
+RELATIONS_OUT = "relationships.txt"
+KEYWORDS_GLOBAL_OUT = "keywords_global.txt"
+PROGRESS_FILE = "progress.json"
+SYNONYM_MAP_OUT = "synonym_map.json"
+
+ENTITY_BATCH_SIZE = 300
+SYNONYM_PASSES = 3
+MAX_RETRIES = 7
+RETRY_BASE_DELAY = 2.0
+RETRY_MAX_DELAY = 60.0
+RETRY_JITTER = True
+REQUEST_TIMEOUT = 300
+LOG_FILE = "extract_errors.log"
+
+try:
+    from openai import OpenAI
+except ImportError:
+    print("缺少 openai 库，请先执行：pip install openai")
+    sys.exit(1)
+
+try:
+    from tqdm import tqdm
+    HAS_TQDM = True
+except ImportError:
+    HAS_TQDM = False
+    print("提示：安装 tqdm 可显示进度条（pip install tqdm）")
+
+logger = logging.getLogger("extract")
+logger.setLevel(logging.DEBUG)
+_fmt = logging.Formatter("%(asctime)s [%(levelname)s] %(message)s", datefmt="%Y-%m-%d %H:%M:%S")
+if not logger.handlers:
+    _fh = logging.FileHandler(LOG_FILE, encoding="utf-8")
+    _fh.setLevel(logging.WARNING)
+    _fh.setFormatter(_fmt)
+    logger.addHandler(_fh)
+    _ch = logging.StreamHandler()
+    _ch.setLevel(logging.INFO)
+    _ch.setFormatter(_fmt)
+    logger.addHandler(_ch)
+
+
+def configure_run_outputs(run_dir: Path, progress_file: Path | None = None) -> None:
+    """将本次运行所有产物路径指向 run_dir，并重配日志文件 Handler。
+
+    progress_file：Step 1 状态文件路径；默认 run_dir/progress.json（文件名可自定时传入绝对或相对路径）。"""
+    global KEYWORDS_OUT, KEYWORDS_RAW_OUT, RELATIONS_OUT, KEYWORDS_GLOBAL_OUT, PROGRESS_FILE, LOG_FILE, SYNONYM_MAP_OUT
+    KEYWORDS_OUT = str(run_dir / "keywords.txt")
+    KEYWORDS_RAW_OUT = str(run_dir / "keywords_raw.txt")
+    RELATIONS_OUT = str(run_dir / "relationships.txt")
+    KEYWORDS_GLOBAL_OUT = str(run_dir / "keywords_global.txt")
+    pf = (run_dir / "progress.json") if progress_file is None else progress_file
+    PROGRESS_FILE = str(pf.resolve())
+    LOG_FILE = str(run_dir / "extract_errors.log")
+    SYNONYM_MAP_OUT = str(run_dir / "synonym_map.json")
+    for h in list(logger.handlers):
+        if isinstance(h, logging.FileHandler):
+            logger.removeHandler(h)
+            h.close()
+    fh = logging.FileHandler(LOG_FILE, encoding="utf-8")
+    fh.setLevel(logging.WARNING)
+    fh.setFormatter(_fmt)
+    logger.addHandler(fh)
+
+
+SYNONYM_MAP_SYSTEM_PROMPT = """You are an entity standardization assistant for computer science academic papers.
+Given a list of technical entity names (methods, models, techniques, frameworks), your task is to identify synonym groups and output a JSON mapping.
+
+Judge synonymy by academic meaning — whether they denote the same method, model, or technical referent in paper contexts. Do NOT treat surface string similarity, edit distance, shared substrings, or "regex-like" text matching as evidence of synonymy when the underlying concepts differ.
+
+## CRITICAL RULES (STRICTLY FORBIDDEN)
+1. Incorrect abbreviation-to-fullname mappings are strictly forbidden. (Earlier steps already expanded abbreviations where intended; spurious "abbr → full name" pairs misalign entities across papers.)
+
+## ALLOWED RULES
+2. MUST merge: case variations of the exact same term (e.g., "nerf", "NeRF", "NERF" -> "NeRF").
+3. MUST merge: minor spelling variants (e.g., "BatchNorm" -> "Batch Normalization", "Masked 3D Attention" -> "masked 3D attention module").
+4. Do NOT merge: a generic/common word with a specific named method (e.g., "adapter" and "IP-Adapter" are NOT synonyms).
+5. Do NOT merge: specialized named variants or sub-modules with their base method (e.g., "cMamba" and "Mamba" are NOT synonyms).
+6. Do NOT merge: hypernym-hyponym pairs or related-but-distinct concepts (e.g., "ViT" and "Transformer" are NOT synonyms).
+7. Do NOT merge: process/stage names with their corresponding module/component names even if they share a root word (e.g., "feature extraction" is a process while "feature extractor" is a module — they are NOT synonyms; similarly "text encoding" vs "text encoder").
+8. For each allowed synonym group, choose the most complete, unambiguous and correct casing name as canonical.
+9. Only include entries where the variant differs from the canonical name.
+
+## Output Format
+Output a single valid JSON object only. Do not truncate, do not add explanation, do not wrap in markdown:
+{"variant1": "canonical1", "variant2": "canonical1", ...}
+If no synonyms are found, output: {}"""
+
+
+def call_llm(client: OpenAI, system_prompt: str, user_message: str) -> str:
+    """调用 LLM，支持重试"""
+    for attempt in range(1, MAX_RETRIES + 1):
+        try:
+            response = client.chat.completions.create(
+                model=MODEL_NAME,
+                messages=[
+                    {"role": "system", "content": system_prompt},
+                    {"role": "user", "content": user_message},
+                ],
+                temperature=0,
+                top_p=1,
+                seed=42,
+                extra_body={"top_k": 1},
+                max_tokens=4096,
+                timeout=REQUEST_TIMEOUT,
+            )
+            return response.choices[0].message.content or ""
+        except Exception as e:
+            base = RETRY_BASE_DELAY * (2 ** (attempt - 1))
+            jitter = random.uniform(0, 1) if RETRY_JITTER else 0
+            delay = min(base + jitter, RETRY_MAX_DELAY)
+            print(f"\n  [重试 {attempt}/{MAX_RETRIES}] 调用失败: {e}，{delay:.1f}s 后重试")
+            logger.warning("LLM 调用失败 (attempt=%d/%d): %s", attempt, MAX_RETRIES, e)
+            if attempt < MAX_RETRIES:
+                time.sleep(delay)
+            else:
+                print(f"  [跳过] 已达最大重试次数，返回空结果")
+                logger.error("已达最大重试次数 (%d)，放弃本次请求。最后异常: %s", MAX_RETRIES, e)
+                return ""
+
+
+def clear_model_cache():
+    """清除当前模型的 KV 缓存：通过 Ollama 原生接口 keep_alive=0 卸载模型。"""
+    try:
+        payload = json.dumps({"model": MODEL_NAME, "keep_alive": 0}).encode("utf-8")
+        req = urllib.request.Request(
+            "http://localhost:11434/api/generate",
+            data=payload,
+            headers={"Content-Type": "application/json"},
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=30):
+            pass
+        print(f"已清除模型 KV 缓存（已卸载显存模型）：{MODEL_NAME}")
+    except Exception as e:
+        print(f"警告：清除 KV 缓存失败（{e}）。将继续运行，但可能复用旧缓存。")
+
+
+def load_progress() -> dict:
+    """加载 progress.json"""
+    if os.path.exists(PROGRESS_FILE):
+        with open(PROGRESS_FILE, "r", encoding="utf-8") as f:
+            return json.load(f)
+    return {"completed_indices": [], "all_keywords": {}, "all_relationships": []}
+
+
+def _collect_entities(progress: dict) -> list[str]:
+    """从 Step 1 提取的关键词中收集所有去重实体名"""
+    entity_set = set()
+    for info in progress["all_keywords"].values():
+        for kw in info["keywords"]:
+            kw = kw.strip()
+            if kw:
+                entity_set.add(kw)
+    return sorted(entity_set)
+
+
+def _call_synonym_llm(client: OpenAI, entities: list[str], batch_no: int, total: int) -> dict[str, str]:
+    """调用一次 LLM 获取实体列表的同义词映射，返回 {变体 -> 规范名} 字典"""
+    user_msg = "Entity list:\n" + "\n".join(entities)
+    response = call_llm(client, SYNONYM_MAP_SYSTEM_PROMPT, user_msg)
+    response = re.sub(r"<redacted_thinking>.*?</redacted_thinking>", "", response, flags=re.DOTALL).strip()
+
+    json_match = re.search(r"\{.*\}", response, re.DOTALL)
+    if not json_match:
+        msg = f"第 {batch_no}/{total} 批：模型输出中未找到 JSON 对象，可能被截断或格式错误，跳过本批"
+        print(f"  [警告] {msg}")
+        logger.warning("%s\n--- 模型原始输出 ---\n%s\n---", msg, response[:500])
+        return {}
+    try:
+        raw: dict = json.loads(json_match.group())
+        parsed = {
+            v.strip(): c.strip()
+            for v, c in raw.items()
+            if isinstance(v, str) and isinstance(c, str)
+            and v.strip().lower() != c.strip().lower()
+        }
+        return _govern_synonym_map(parsed, batch_no, total)
+    except json.JSONDecodeError as exc:
+        msg = f"第 {batch_no}/{total} 批：JSON 解析失败（{exc}），可能输出被截断，跳过本批"
+        print(f"  [警告] {msg}")
+        logger.warning("%s\n--- 提取到的 JSON 片段 ---\n%s\n---", msg, json_match.group()[:500])
+        return {}
+
+
+def _is_acronym_of(abbr: str, full: str) -> bool:
+    """判断 abbr 是否是 full 的合理缩写（大小写不敏感）。"""
+    abbr = abbr.strip()
+    full = full.strip()
+    if not re.fullmatch(r'[A-Za-z]+', abbr):
+        return False
+    if abs(len(abbr) - len(full)) <= 2:
+        return False
+    if len(abbr) > len(full) * 0.6:
+        return False
+
+    abbr_upper = abbr.upper()
+    tokens = re.split(r'[\s\-]+', full)
+    tokens = [t for t in tokens if t]
+    initials = [t[0].upper() for t in tokens]
+
+    ai = 0
+    ii = 0
+    while ai < len(abbr_upper) and ii < len(initials):
+        if initials[ii] == abbr_upper[ai]:
+            ai += 1
+        ii += 1
+    if ai == len(abbr_upper):
+        return True
+
+    if len(abbr) <= len(tokens) * 3:
+        full_upper = full.upper()
+        pos = 0
+        for ch in abbr_upper:
+            idx = full_upper.find(ch, pos)
+            if idx == -1:
+                return False
+            pos = idx + 1
+        return True
+
+    return False
+
+
+def _govern_synonym_map(raw_map: dict[str, str], batch_no: int, total: int) -> dict[str, str]:
+    """对 LLM 产出的同义词映射做规则校正，避免领域误合并。"""
+    governed: dict[str, str] = {}
+
+    for variant, canonical in raw_map.items():
+        v_key = variant.strip().lower()
+        c_key = canonical.strip().lower()
+
+        canonical = re.sub(r'\s*\([^)]*\)\s*$', '', canonical).strip()
+        c_key = canonical.lower()
+
+        canonical_plain = canonical
+
+        if ',' in canonical:
+            logger.warning(
+                "第 %d/%d 批：拦截描述性短语映射（canonical 含逗号）%r -> %r",
+                batch_no, total, variant, canonical,
+            )
+            continue
+
+        is_acronym = _is_acronym_of(variant, canonical_plain)
+
+        if is_acronym:
+            logger.warning(
+                "第 %d/%d 批：拦截跨界幻觉映射（全局阶段严禁缩写展开）%r -> %r",
+                batch_no, total, variant, canonical,
+            )
+            continue
+
+        if len(canonical) < len(variant) - 2:
+            logger.warning(
+                "第 %d/%d 批：拦截反向映射（全名到缩写）%r -> %r",
+                batch_no, total, variant, canonical,
+            )
+            continue
+
+        if v_key == c_key:
+            continue
+
+        governed[variant] = canonical
+        if is_acronym:
+            logger.debug("第 %d/%d 批：确认缩写映射 %r -> %r", batch_no, total, variant, canonical)
+
+    return governed
+
+
+def _resolve_transitive(raw_map: dict[str, str]) -> dict[str, str]:
+    """追踪传递链：若 A→B 且 B→C，则统一为 A→C、B→C"""
+    resolved = {}
+    for variant, canonical in raw_map.items():
+        final = canonical
+        for _ in range(10):
+            if final in raw_map and raw_map[final].lower() != final.lower():
+                final = raw_map[final]
+            else:
+                break
+        if variant.lower() != final.lower():
+            resolved[variant] = final
+    return resolved
+
+
+def _build_synonym_map(client: OpenAI, entities: list[str]) -> dict[str, str]:
+    """多轮迭代建立全局同义词映射表。"""
+    current_entities = entities
+    accumulated_map: dict[str, str] = {}
+
+    for pass_no in range(1, SYNONYM_PASSES + 1):
+        is_final = (pass_no == SYNONYM_PASSES)
+
+        if is_final:
+            print(f"\n  【第 {pass_no} 轮——最终轮】共 {len(current_entities)} 个规范名，一次性全部发送")
+            pass_map = _call_synonym_llm(client, current_entities, 1, 1)
+            print(f"  最终轮完成，发现跨批次映射: {len(pass_map)} 条")
+        else:
+            batches = [current_entities[i:i + ENTITY_BATCH_SIZE]
+                       for i in range(0, len(current_entities), ENTITY_BATCH_SIZE)]
+            print(f"\n  【第 {pass_no} 轮】共 {len(current_entities)} 个实体，分 {len(batches)} 批")
+            pass_map: dict[str, str] = {}
+            iterator = tqdm(enumerate(batches, 1), total=len(batches),
+                            desc=f"第{pass_no}轮", unit="批") if HAS_TQDM else enumerate(batches, 1)
+            for batch_no, batch in iterator:
+                batch_result = _call_synonym_llm(client, batch, batch_no, len(batches))
+                pass_map.update(batch_result)
+                if not HAS_TQDM:
+                    print(f"  第 {pass_no} 轮批次 {batch_no}/{len(batches)} 完成，"
+                          f"当前轮映射条目数: {len(pass_map)}")
+
+        for variant in list(accumulated_map):
+            accumulated_map[variant] = pass_map.get(accumulated_map[variant], accumulated_map[variant])
+        for variant, canonical in pass_map.items():
+            if variant.lower() != canonical.lower():
+                accumulated_map.setdefault(variant, canonical)
+
+        if is_final:
+            break
+
+        new_canonicals = sorted(set(pass_map.values()))
+        print(f"  第 {pass_no} 轮完成，实体数从 {len(current_entities)} 压缩至 {len(new_canonicals)}")
+
+        if len(new_canonicals) == 0 or len(new_canonicals) >= len(current_entities):
+            print(f"  实体数无法进一步压缩，提前进入最终轮")
+            current_entities = sorted(set(accumulated_map.values()))
+            print(f"\n  【最终轮（提前）】共 {len(current_entities)} 个规范名，一次性全部发送")
+            final_map = _call_synonym_llm(client, current_entities, 1, 1)
+            for variant in list(accumulated_map):
+                accumulated_map[variant] = final_map.get(accumulated_map[variant], accumulated_map[variant])
+            for variant, canonical in final_map.items():
+                if variant.lower() != canonical.lower():
+                    accumulated_map.setdefault(variant, canonical)
+            break
+
+        current_entities = new_canonicals
+
+    final_map = _resolve_transitive(accumulated_map)
+    print(f"\n  全部 {SYNONYM_PASSES} 轮迭代完成：共 {len(final_map)} 条全局同义词映射")
+    return final_map
+
+
+_SELF_DUP_PAREN = re.compile(r'([\w][\w\s\-/:.]+?)\s+\(\1\)', re.IGNORECASE)
+_NESTED_PAREN = re.compile(r'([\w][\w\s\-/:.]+?) \(\1 \(([^)]+)\)\)')
+_INLINE_PAREN = re.compile(r'\s+\([^).\n]{1,30}\)')
+
+
+def _pre_normalize_rels(relationships: list[str]) -> list[str]:
+    """在同义词替换前，清理关系语句中实体名里的括号注释。"""
+    result = []
+    for line in relationships:
+        prev = None
+        while prev != line:
+            prev = line
+            line = _SELF_DUP_PAREN.sub(r'\1', line)
+        prev = None
+        while prev != line:
+            prev = line
+            line = _NESTED_PAREN.sub(r'\1 (\2)', line)
+        line = _INLINE_PAREN.sub('', line)
+        result.append(line)
+    return result
+
+
+def _apply_synonym_map_string(text: str, synonym_map: dict[str, str]) -> str:
+    """对单行文本按 synonym_map 做边界感知、大小写不敏感替换（关系句与关键词共用）。"""
+    if not synonym_map:
+        return text
+
+    sorted_variants = sorted(synonym_map.keys(), key=len, reverse=True)
+    patterns = [
+        (re.compile(r'(?<![a-zA-Z0-9])' + re.escape(v) + r'(?![a-zA-Z0-9])', re.IGNORECASE),
+         synonym_map[v])
+        for v in sorted_variants
+    ]
+    for pattern, canonical in patterns:
+        text = pattern.sub(canonical, text)
+    return text
+
+
+def _apply_synonym_map(relationships: list[str], synonym_map: dict[str, str]) -> list[str]:
+    """用映射表对所有关系语句做字符串替换（纯 Python，无 LLM 调用）"""
+    return [_apply_synonym_map_string(rel, synonym_map) for rel in relationships]
+
+
+def step2_synonym_replace(client: OpenAI, progress: dict):
+    """Step 2：两阶段全局同义词消解
+    阶段一：从 Step 1 关键词中提取所有实体，分批调用 LLM 建立全局映射表
+    阶段二：用映射表对所有关系语句做纯 Python 字符串替换（跨批次一致）
+    """
+    all_rels = progress["all_relationships"]
+    if not all_rels:
+        print("\nStep 2: 无关系语句可处理，跳过")
+        return
+
+    print(f"\n=== Step 2: 全局同义词消解 ===")
+    print(f"  共 {len(all_rels)} 条关系语句\n")
+
+    entities = _collect_entities(progress)
+    synonym_map = _build_synonym_map(client, entities)
+    print(f"\n  映射表建立完成：共 {len(synonym_map)} 条同义词映射")
+
+    with open(SYNONYM_MAP_OUT, "w", encoding="utf-8") as f:
+        json.dump(synonym_map, f, ensure_ascii=False, indent=2)
+    print(f"  映射表已保存至 {SYNONYM_MAP_OUT}")
+
+    print(f"\n  预规范化：清理关系语句中实体名的括号注释...")
+    normalized = _pre_normalize_rels(all_rels)
+    removed = sum(1 for a, b in zip(all_rels, normalized) if a != b)
+    print(f"  清理完成：{removed} 条语句被规范化")
+
+    print(f"\n  正在对 {len(normalized)} 条语句应用映射表...")
+    standardized = _apply_synonym_map(normalized, synonym_map)
+
+    with open(RELATIONS_OUT, "w", encoding="utf-8") as f:
+        for line in standardized:
+            f.write(line + "\n")
+
+    print(f"  Step 2 完成：{len(standardized)} 条标准化关系语句已保存至 {RELATIONS_OUT}")
+
+    print(f"\n  正在写出全局标准化关键词（与 relationships 使用同一套预规范化 + 映射）...")
+    with open(KEYWORDS_GLOBAL_OUT, "w", encoding="utf-8") as f_kw:
+        for idx_str, info in sorted(progress["all_keywords"].items(), key=lambda x: int(x[0])):
+            f_kw.write(f"Paper {idx_str}: {info['title']}\n")
+            seen_lower: set[str] = set()
+            for kw in info["keywords"]:
+                kw_norm = _pre_normalize_rels([kw.strip()])[0]
+                kw_std = _apply_synonym_map_string(kw_norm, synonym_map)
+                klow = kw_std.lower()
+                if klow in seen_lower:
+                    continue
+                seen_lower.add(klow)
+                f_kw.write(f"  {kw_std}\n")
+            f_kw.write("\n")
+    print(f"  标准化关键词已保存至 {KEYWORDS_GLOBAL_OUT}")
+
+
+def run_entities_synonym(progress_json: str | Path) -> None:
+    """对指定的 progress 状态文件执行 Step 2（功能与原先一致）。
+
+    :param progress_json: progress 文件的路径（任意合法文件名）；解析为绝对路径后必须存在。
+        输出文件（synonym_map.json、keywords_global.txt、relationships.txt、extract_errors.log）
+        写在 progress 文件所在目录下。
+    """
+    progress_path = Path(progress_json).expanduser().resolve()
+    if not progress_path.is_file():
+        print(f"错误：找不到 progress 文件: {progress_path}")
+        sys.exit(1)
+
+    run_dir = progress_path.parent
+    configure_run_outputs(run_dir, progress_path)
+    print(f"Step 2 输入文件：{progress_path}")
+    print(f"Step 2 产物目录：{run_dir.resolve()}")
+
+    clear_model_cache()
+
+    progress = load_progress()
+    if "all_keywords" not in progress or "all_relationships" not in progress:
+        print(f"错误：文件缺少 all_keywords 或 all_relationships: {PROGRESS_FILE}")
+        sys.exit(1)
+
+    client = OpenAI(base_url=OLLAMA_BASE_URL, api_key=OLLAMA_API_KEY)
+    step2_synonym_replace(client, progress)
+
+    print("\nStep 2 全部完成！")
+    print(f"  同义词表：{SYNONYM_MAP_OUT}")
+    print(f"  关键词（全局替换后）：{KEYWORDS_GLOBAL_OUT}")
+    print(f"  关系文件：{RELATIONS_OUT}")
+
+
+def main():
+    base_dir = Path(__file__).parent
+    os.chdir(base_dir)
+
+    if len(sys.argv) > 1:
+        arg = Path(sys.argv[1]).expanduser()
+        progress_path = arg.resolve() if arg.is_absolute() else (Path.cwd() / arg).resolve()
+    else:
+        run_dir = (base_dir / STEP2_RUN_DIR).resolve()
+        if not run_dir.is_dir():
+            print(f"错误：STEP2_RUN_DIR 不是有效目录: {run_dir}")
+            sys.exit(1)
+        progress_path = (run_dir / "progress.json").resolve()
+
+    run_entities_synonym(progress_path)
+
+
+if __name__ == "__main__":
+    main()

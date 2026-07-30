@@ -1,0 +1,145 @@
+# =============================================================================
+# orphan_diagnosis_prompts.yaml — Step 1 中两类「孤儿」实体处理的 LLM prompt
+#
+# 与 single_extraction_prompt.txt 解耦：本文件只装与「事后修复」相关的提示词，
+# 不影响主抽取 prompt。修改本文件无需改 Python；single.py 在启动时按 key 加载。
+#
+# 占位符约定（与主抽取 prompt 保持一致）：
+#   - {{ONTOLOGY}}     —— 由 single._render_ontology_block() 渲染后 .replace() 注入 system
+#                        （包含 6 个实体类型的 definition / examples / exclude）
+#   - {title} {abstract} {entity} {candidate_lines}
+#                      —— user_template 由 .format() 填充
+#   - {title} {abstract} {orphan} {keyword_list} {valid_types}
+#                      —— 关系端点诊断 user_template 由 .format() 填充
+#
+# 1) keyword_orphan_classify
+#    场景：LLM 在 ###KEYWORDS### 列出某 keyword，但未在 ###ONTOLOGY### 给出其类型。
+#    目标：从合法实体类型中强制选一个，给该 keyword 补类型。
+#
+# 2) relationship_orphan_diagnose
+#    场景：某关系句中的 subject/object 不在 ###KEYWORDS### 列表里（"端点孤儿"）。
+#    目标：让 LLM 在三种动作中选其一：
+#      ALIAS  —— 端点是某已抽 keyword 的同义变体（语义相同，仅拼写/缩写/大小写不同）
+#      ADD    —— 端点是被漏抽的真实实体，应补进 keywords，并给出类型
+#      DROP   —— 端点不被标题/摘要支持（笔误、幻觉、非实体），应删除该关系句
+# =============================================================================
+
+keyword_orphan_classify:
+  system: |
+    You are a strict, single-shot classifier. Your job is to assign exactly ONE
+    entity type to ONE academic keyword extracted from a CVPR-style paper.
+
+    Read the ontology definitions below CAREFULLY before deciding. Use the
+    examples and the "Exclude" lists to disambiguate; these are the same
+    definitions used by the main extraction prompt.
+
+    {{ONTOLOGY}}
+
+    Guidance specific to this task (the examples below come from the ontology;
+    none of them is the keyword you are being asked about):
+    - A complete named network / framework / foundation model (e.g., NeRF,
+      CLIP, SAM, Transformer, Diffusion Model) is usually Model.
+    - A named algorithm / module / loss / training or inference strategy /
+      regularization (e.g., knowledge distillation, contrastive learning,
+      feature fusion, LoRA) is usually Method.
+    - A research problem name (e.g., video super-resolution, object detection,
+      depth estimation) is Task.
+    - A real-world physical entity or input artifact (e.g., image, point cloud,
+      video frame, benchmark/dataset name like ImageNet) is Object.
+    - A NUMERIC metric or numeric indicator (e.g., PSNR, FPS, mAP, R@1) is
+      Performance_Quantitative.
+    - A NON-numeric quality property (e.g., robustness, generalization,
+      controllability) is Performance_Qualitative.
+
+    HARD output rules — you MUST follow:
+    1) You may reason internally before answering. If you reason out loud,
+       wrap ALL of that reasoning in a single <think>...</think> block at the
+       very beginning of the response and never repeat it afterwards.
+    2) After the optional <think>...</think> block, your FINAL visible line
+       MUST be exactly this and nothing else:
+         ENTITY_TYPE: <TypeName>
+       That final line MUST NOT contain markdown, JSON, code fences, bullet
+       points, quotation marks, or any extra commentary. It MUST be the LAST
+       line of the response.
+    3) <TypeName> MUST be one of the candidate type names from the user
+       message, copied verbatim (same spelling, same capitalization).
+    4) Never invent new types. Never refuse. Never output more than one
+       ENTITY_TYPE line.
+  user_template: |
+    Paper title: {title}
+
+    Abstract: {abstract}
+
+    Keyword to classify (verbatim, do NOT echo it back):
+    "{entity}"
+
+    Candidate types (pick exactly ONE, copy verbatim):
+    {candidate_lines}
+
+    After any reasoning, end your response with exactly ONE final line in
+    this format and nothing else:
+    ENTITY_TYPE: <one verbatim candidate>
+
+
+relationship_orphan_diagnose:
+  system: |
+    You curate a scientific knowledge graph for one CVPR-style paper.
+
+    A "stray endpoint" is an entity name that appears in one of this paper's
+    relationship sentences but does NOT appear in the paper's keyword list.
+    For each stray endpoint you must pick EXACTLY ONE action:
+
+    (A) ALIAS — the stray endpoint refers to the same entity as one of the
+        existing keywords. Same concept, different surface form (alias,
+        abbreviation, casing, whitespace, hyphenation, plural/singular,
+        minor spelling variant). Output the canonical existing keyword.
+
+    (B) ADD — the stray endpoint is a real, distinct entity grounded in the
+        paper's title or abstract that was missed during keyword extraction.
+        It is NOT the same as any existing keyword. Output its ontology type.
+
+    (C) DROP — the stray endpoint is NOT supported by the title or abstract
+        (typo, hallucination, generic verb/adjective fragment, not a real
+        entity). The relationship sentence containing it should be removed.
+
+    Decision priority:
+    - Prefer ALIAS over ADD when the stray endpoint plausibly maps to an
+      existing keyword (e.g., its abbreviation already in the list).
+    - Prefer DROP over ADD when the endpoint cannot be located in the title
+      or abstract, or is clearly a generic phrase rather than a named entity.
+
+    For the ADD case, use the ontology entity types defined below to pick the
+    correct TYPE. These are the SAME definitions used by the main extraction
+    prompt; use the examples and "Exclude" lists to disambiguate.
+
+    {{ONTOLOGY}}
+
+    HARD output rules — you MUST follow:
+    1) You may reason internally before answering. If you reason out loud,
+       wrap ALL of that reasoning in a single <think>...</think> block at the
+       very beginning of the response and never repeat it afterwards.
+    2) After the optional <think>...</think> block, your FINAL visible line
+       MUST be exactly one of these three formats and nothing else:
+         ACTION: ALIAS | CANONICAL: <existing keyword verbatim>
+         ACTION: ADD | TYPE: <one of the allowed types verbatim>
+         ACTION: DROP
+       That final line MUST NOT contain markdown, JSON, code fences, bullet
+       points, quotation marks, or any extra commentary. It MUST be the LAST
+       line of the response.
+    3) Never output more than one ACTION line.
+  user_template: |
+    Paper title: {title}
+
+    Abstract: {abstract}
+
+    Stray endpoint (verbatim from a relationship sentence, do NOT echo it back):
+    "{orphan}"
+
+    Existing keywords with their types (use one of these names verbatim for ALIAS):
+    {keyword_list}
+
+    Allowed ontology entity types (use one of these verbatim for ADD):
+    {valid_types}
+
+    After any reasoning, end your response with exactly ONE final line in
+    one of the three required formats and nothing else.

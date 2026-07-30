@@ -1,0 +1,17 @@
+# synonym_decision_rules.yaml
+#
+# 同义词判别流水线的阈值与动作配置。
+# 由 synonym_detector.py 在运行时读取，修改此文件无需改动代码。
+
+thresholds:
+  auto_same:  0.85   # > 此值：高置信 SAME，直接合并，不经 LLM
+  llm_review: 0.60   # 0.60 ~ 0.85：送 LLM 精判（仅判 SAME/DIFFERENT）；< 0.60：直接丢弃（DIFFERENT）
+
+actions:
+  SAME:
+    merge_nodes:         true    # 将两个实体节点合并为一个
+    store_aliases:       true    # 保存所有变体名作为 alias
+
+  DIFFERENT:
+    merge_nodes:         false
+    store_aliases:       false

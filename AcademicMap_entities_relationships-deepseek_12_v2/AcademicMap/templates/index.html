@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AcademicMap Viewer</title>
+  <script src="/static/vendor/vis-network-9.1.9.min.js"></script>
+  <script src="/static/vendor/lucide-0.468.0.min.js"></script>
+  <link rel="stylesheet" href="/static/css/app.css" />
+</head>
+<body>
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <h1>AcademicMap</h1>
+        <p>论文分类、知识图谱与方法关联分析</p>
+      </div>
+      <div class="menu">
+        <div class="tabs">
+          <button class="tab-btn active" data-view="graphView">图谱分析</button>
+          <button class="tab-btn" data-view="treeView">分类树</button>
+        </div>
+        <div class="graph-menu">
+          <button class="graph-mode-btn active" data-graph="taxonomy">分类图谱</button>
+          <button class="graph-mode-btn" data-graph="method">方法关联图</button>
+          <button class="graph-mode-btn" data-graph="entity">实体关系图谱</button>
+        </div>
+        <div class="stats-menu">
+          <span class="stat-pill">论文 <strong id="paperCount">-</strong></span>
+          <span class="stat-pill">主题 <strong id="themeCount">-</strong></span>
+          <span class="stat-pill">节点/边 <strong id="graphSize">-</strong></span>
+        </div>
+        <button class="icon-btn" id="incrementalOpen" title="增量更新" aria-label="增量更新"><i data-lucide="upload-cloud"></i></button>
+      </div>
+    </div>
+  </div>
+
+  <div class="preview-banner" id="previewBanner">
+    <span id="previewLabel">正在预览候选图谱</span>
+    <button class="command-btn secondary" id="exitPreview"><i data-lucide="undo-2"></i>返回正式图谱</button>
+  </div>
+
+  <section class="quality-strip" id="qualityStrip" aria-label="V2 quality status">
+    <strong id="qualityView">BASELINE</strong>
+    <span>Candidate gate: <b id="qualityGate">N/A</b></span>
+    <span>Review queue: <b id="qualityReview">0</b></span>
+    <span>Quarantine: <b id="qualityQuarantine">0</b></span>
+    <span class="quality-blockers" id="qualityBlockers"></span>
+    <fieldset class="entity-state-filter" id="entityStateFilter"><legend>实体状态</legend>
+      <label><input type="checkbox" value="connected" checked> connected</label>
+      <label><input type="checkbox" value="mentioned_only" checked> mentioned_only</label>
+      <label><input type="checkbox" value="unresolved" checked> unresolved</label>
+      <label><input type="checkbox" value="quarantined" checked> quarantined</label>
+    </fieldset>
+  </section>
+
+  <div class="shell">
+    <section id="graphView" class="view graph-layout active">
+      <div id="graphCard" class="card">
+        <div id="scopePanel" class="scope-panel"></div>
+        <div id="graph"></div>
+      </div>
+      <aside class="card panel" id="graphPanel">
+        <h3>节点详情</h3>
+        <p class="muted">点击图谱节点查看分类信息、论文内容和横向关系。</p>
+      </aside>
+    </section>
+
+    <section id="treeView" class="view tree-layout">
+      <div id="treeCard" class="card">
+        <div class="tree-header">
+          <h3>论文分类结果树状图</h3>
+          <p class="muted">层级为：研究主题 -> 研究领域 -> 方法簇 -> 具体设计 -> 论文。点击论文标题可查看摘要和链接。</p>
+        </div>
+        <div class="tree-wrap" id="treeContainer"></div>
+      </div>
+    </section>
+  </div>
+
+  <div class="modal" id="paperModal">
+    <div class="modal-card">
+      <button class="modal-close" id="modalClose">关闭</button>
+      <div id="modalBody"></div>
+    </div>
+  </div>
+
+  <div class="drawer-overlay" id="drawerOverlay"></div>
+  <aside class="job-drawer" id="jobDrawer" aria-label="增量更新任务">
+    <div class="drawer-header">
+      <div><h2>增量更新</h2><div class="muted" style="font-size:12px;margin-top:3px">上传、计算、预览并确认发布</div></div>
+      <button class="icon-btn" id="incrementalClose" title="关闭" aria-label="关闭"><i data-lucide="x"></i></button>
+    </div>
+    <section class="drawer-section">
+      <h3>管理员身份</h3>
+      <div class="field">
+        <label for="adminToken">管理口令（仅保存在当前浏览器会话）</label>
+        <input id="adminToken" type="password" autocomplete="off" placeholder="ACADEMICMAP_ADMIN_TOKEN" />
+      </div>
+    </section>
+    <section class="drawer-section">
+      <h3>创建增量任务</h3>
+      <form id="uploadForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="paperFiles">论文文件（TXT / JSON，可多选）</label>
+            <input id="paperFiles" name="files" type="file" accept=".txt,.json" multiple required />
+          </div>
+          <div class="field">
+            <label for="defaultYear">默认年份</label>
+            <input id="defaultYear" name="default_year" type="number" min="1900" max="2100" />
+          </div>
+        </div>
+        <button class="command-btn" type="submit" id="uploadSubmit"><i data-lucide="play"></i>校验并排队</button>
+        <div id="uploadMessage"></div>
+      </form>
+    </section>
+    <section class="drawer-section">
+      <h3>最近任务</h3>
+      <div class="job-list" id="jobList"><div class="muted">输入管理口令后加载任务。</div></div>
+    </section>
+    <section class="drawer-section" id="jobDetail">
+      <h3>任务详情</h3>
+      <div class="muted">选择一个任务查看进度、质量报告和操作。</div>
+    </section>
+  </aside>
+
+  <script src="/static/js/taxonomy.js"></script>
+  <script src="/static/js/papers.js"></script>
+  <script src="/static/js/jobs.js"></script>
+  <script src="/static/js/graph.js"></script>
+</body>
+</html>

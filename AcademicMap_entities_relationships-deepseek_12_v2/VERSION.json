@@ -1,0 +1,7 @@
+{
+  "project_version": "0.12.0-v2",
+  "pipeline_version": "precision-first-v2",
+  "entity_resolution_version": "precision-first-v2",
+  "relation_evidence_version": "evidence-span-v1",
+  "web_version": "modular-web-v2"
+}

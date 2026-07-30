@@ -1,0 +1,7 @@
+constraint_mode: shadow
+schema_discovery_mode: "off"
+entity_resolution_mode: rules
+candidate_strategy: topk
+approved_schema_path: ../approved_schema_extensions.yaml
+relation_aliases_path: ../relation_aliases.yaml
+approved_entity_decisions_path: ../approved_entity_decisions.yaml

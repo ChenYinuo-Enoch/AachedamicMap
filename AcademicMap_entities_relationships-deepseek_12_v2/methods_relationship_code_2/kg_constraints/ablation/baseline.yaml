@@ -1,0 +1,5 @@
+pipeline_profile: baseline
+constraint_mode: off
+schema_discovery_mode: off
+entity_resolution_mode: off
+candidate_strategy: topk

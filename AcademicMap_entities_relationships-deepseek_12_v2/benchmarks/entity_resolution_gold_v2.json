@@ -1,0 +1,390 @@
+{
+  "version": "v2",
+  "description": "Precision-first entity resolution gold pairs",
+  "pairs": [
+    {
+      "category": "acronym",
+      "left": "CNN",
+      "right": "Convolutional Neural Network",
+      "label": "SAME"
+    },
+    {
+      "category": "acronym",
+      "left": "GNN",
+      "right": "Graph Neural Network",
+      "label": "SAME"
+    },
+    {
+      "category": "acronym",
+      "left": "RNN",
+      "right": "Recurrent Neural Network",
+      "label": "SAME"
+    },
+    {
+      "category": "acronym",
+      "left": "LSTM",
+      "right": "Long Short Term Memory",
+      "label": "SAME"
+    },
+    {
+      "category": "acronym",
+      "left": "NER",
+      "right": "Named Entity Recognition",
+      "label": "SAME"
+    },
+    {
+      "category": "acronym",
+      "left": "NLP",
+      "right": "Natural Language Processing",
+      "label": "SAME"
+    },
+    {
+      "category": "acronym",
+      "left": "SVM",
+      "right": "Support Vector Machine",
+      "label": "SAME"
+    },
+    {
+      "category": "acronym",
+      "left": "PCA",
+      "right": "Principal Component Analysis",
+      "label": "SAME"
+    },
+    {
+      "category": "acronym",
+      "left": "GAN",
+      "right": "Generative Adversarial Network",
+      "label": "SAME"
+    },
+    {
+      "category": "acronym",
+      "left": "VAE",
+      "right": "Variational Auto Encoder",
+      "label": "SAME"
+    },
+    {
+      "category": "format_plural",
+      "left": "Graph-Neural Network",
+      "right": "Graph Neural Network",
+      "label": "SAME"
+    },
+    {
+      "category": "format_plural",
+      "left": "BERT Model",
+      "right": "BERT-Model",
+      "label": "SAME"
+    },
+    {
+      "category": "format_plural",
+      "left": "Image Classification",
+      "right": "image-classification",
+      "label": "SAME"
+    },
+    {
+      "category": "format_plural",
+      "left": "Knowledge Graphs",
+      "right": "Knowledge Graph",
+      "label": "SAME"
+    },
+    {
+      "category": "format_plural",
+      "left": "Evaluation Metrics",
+      "right": "Evaluation Metric",
+      "label": "SAME"
+    },
+    {
+      "category": "format_plural",
+      "left": "Training Methods",
+      "right": "Training Method",
+      "label": "SAME"
+    },
+    {
+      "category": "format_plural",
+      "left": "Neural Architectures",
+      "right": "Neural Architecture",
+      "label": "SAME"
+    },
+    {
+      "category": "format_plural",
+      "left": "Data Processing Frameworks",
+      "right": "Data Processing Framework",
+      "label": "SAME"
+    },
+    {
+      "category": "format_plural",
+      "left": "Language Models",
+      "right": "Language Model",
+      "label": "SAME"
+    },
+    {
+      "category": "format_plural",
+      "left": "Recommendation Systems",
+      "right": "Recommendation System",
+      "label": "SAME"
+    },
+    {
+      "category": "hierarchy",
+      "left": "Graph Neural Network",
+      "right": "Graph Convolutional Layer",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "hierarchy",
+      "left": "Transformer Architecture",
+      "right": "Attention Mechanism",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "hierarchy",
+      "left": "Language Model",
+      "right": "Token Embedding",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "hierarchy",
+      "left": "Vision Model",
+      "right": "Patch Encoder",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "hierarchy",
+      "left": "Optimization Method",
+      "right": "Learning Rate Schedule",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "hierarchy",
+      "left": "Detection System",
+      "right": "Bounding Box Head",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "hierarchy",
+      "left": "Retrieval Framework",
+      "right": "Vector Index",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "hierarchy",
+      "left": "Data Pipeline",
+      "right": "Preprocessing Stage",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "hierarchy",
+      "left": "Generative Model",
+      "right": "Decoder Layer",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "hierarchy",
+      "left": "Classification Network",
+      "right": "Softmax Output",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "same_domain",
+      "left": "Named Entity Recognition",
+      "right": "Entity Linking",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "same_domain",
+      "left": "Precision",
+      "right": "Recall",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "same_domain",
+      "left": "ImageNet",
+      "right": "CIFAR 10",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "same_domain",
+      "left": "BERT",
+      "right": "GPT",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "same_domain",
+      "left": "Adam",
+      "right": "SGD",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "same_domain",
+      "left": "BLEU",
+      "right": "ROUGE",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "same_domain",
+      "left": "ResNet",
+      "right": "DenseNet",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "same_domain",
+      "left": "Python",
+      "right": "Java",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "same_domain",
+      "left": "TensorFlow",
+      "right": "PyTorch",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "same_domain",
+      "left": "Question Answering",
+      "right": "Text Summarization",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "version",
+      "left": "BERT v1",
+      "right": "BERT v2",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "version",
+      "left": "GPT 2",
+      "right": "GPT 3",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "version",
+      "left": "YOLO v5",
+      "right": "YOLO v8",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "version",
+      "left": "ResNet 2D",
+      "right": "ResNet 3D",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "version",
+      "left": "Dataset 2023",
+      "right": "Dataset 2024",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "version",
+      "left": "Model version 1.0",
+      "right": "Model version 2.0",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "version",
+      "left": "CUDA 11",
+      "right": "CUDA 12",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "version",
+      "left": "Python 2",
+      "right": "Python 3",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "version",
+      "left": "Transformer v1",
+      "right": "Transformer v2",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "version",
+      "left": "Benchmark 1.1",
+      "right": "Benchmark 1.2",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "difficult_negative",
+      "left": "Graph Attention Network",
+      "right": "Graph Attention Mechanism",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "difficult_negative",
+      "left": "Convolutional Network",
+      "right": "Convolutional Kernel",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "difficult_negative",
+      "left": "Semantic Segmentation",
+      "right": "Instance Segmentation",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "difficult_negative",
+      "left": "Machine Translation",
+      "right": "Language Translation Model",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "difficult_negative",
+      "left": "Contrastive Learning",
+      "right": "Contrastive Loss",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "difficult_negative",
+      "left": "Object Detection",
+      "right": "Object Detector",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "difficult_negative",
+      "left": "Feature Extraction",
+      "right": "Feature Extractor",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "difficult_negative",
+      "left": "Knowledge Distillation",
+      "right": "Teacher Student Network",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "difficult_negative",
+      "left": "Reinforcement Learning",
+      "right": "Policy Gradient",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "difficult_negative",
+      "left": "Time Series Forecasting",
+      "right": "Temporal Model",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "known_wrong_merge",
+      "left": "camera controllability",
+      "right": "uncontrolled decomposition",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "known_wrong_merge",
+      "left": "flexible region prompting",
+      "right": "model-in-the-loop annotation pipeline",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "known_wrong_merge",
+      "left": "performance improvement",
+      "right": "target accuracy",
+      "label": "DIFFERENT"
+    },
+    {
+      "category": "known_wrong_merge",
+      "left": "effectiveness",
+      "right": "open-world capabilities",
+      "label": "DIFFERENT"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+# Compatibility runtime install; mirrors pyproject core + web + community + neo4j.
+PyYAML>=6.0.2,<7
+httpx>=0.27,<1
+openai>=1.40,<3
+numpy>=1.26,<3
+pandas>=2.2,<3
+scikit-learn>=1.4,<2
+networkx>=3.2,<4
+requests>=2.31,<3
+tqdm>=4.66,<5
+matplotlib>=3.8,<4
+Flask>=3.0,<4
+python-igraph>=0.11,<1
+leidenalg>=0.10,<1
+neo4j>=5.20,<7

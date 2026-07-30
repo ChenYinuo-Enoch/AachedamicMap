@@ -1,0 +1,46 @@
+decisions:
+  - entity_type: Method
+    left_name: Graph Neural Network
+    right_name: Graph Convolutional Layer
+    decision: DIFFERENT
+    rationale: Model family and component layer are not the same entity.
+  - entity_type: Method
+    left_name: Transformer
+    right_name: Attention Mechanism
+    decision: DIFFERENT
+    rationale: Architecture and mechanism are related but not identical.
+  - entity_type: Task
+    left_name: Named Entity Recognition
+    right_name: Entity Linking
+    decision: DIFFERENT
+    rationale: Distinct NLP tasks.
+  - entity_type: Metric
+    left_name: Precision
+    right_name: Recall
+    decision: DIFFERENT
+    rationale: Distinct evaluation metrics.
+  - entity_type: Dataset
+    left_name: ImageNet
+    right_name: CIFAR-10
+    decision: DIFFERENT
+    rationale: Distinct datasets.
+  - entity_type: Performance_Qualitative
+    left_name: camera controllability
+    right_name: uncontrolled decomposition
+    decision: DIFFERENT
+    rationale: Verified V1 ontology names describe unrelated qualitative outcomes.
+  - entity_type: Method
+    left_name: flexible region prompting
+    right_name: model-in-the-loop annotation pipeline
+    decision: DIFFERENT
+    rationale: Prompting capability and annotation pipeline are distinct methods.
+  - entity_type: Performance_Quantitative
+    left_name: performance improvement
+    right_name: target accuracy
+    decision: DIFFERENT
+    rationale: Improvement delta and target metric value are distinct quantities.
+  - entity_type: Performance_Qualitative
+    left_name: effectiveness
+    right_name: open-world capabilities
+    decision: DIFFERENT
+    rationale: General effectiveness and a specific capability are not synonyms.

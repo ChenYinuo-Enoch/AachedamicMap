@@ -1,0 +1,167 @@
+﻿{
+    "source_version":  "AcademicMap_entities_relationships-deepseek_9",
+    "source_path":  "E:\\LLM→KG\\AcademicMap\\AcademicMap_entities_relationships-deepseek_9",
+    "manifest_scope":  "DeepSeek 10 integrates DeepSeek 7 structure and timing, DeepSeek 9 relationship constraints, and DeepSeek 6-synonym global entity resolution while preserving DeepSeek 6 behavior in baseline/off mode.",
+    "copied_baseline_test_count":  64,
+    "created_at":  "2026-07-21T00:00:00+08:00",
+    "source_aggregate_sha256": {
+        "deepseek_6": "2c4ef209901b8ccdc58e47c89aea4f67b2596a987ad8a0bc305c1bbcf4d80f37",
+        "deepseek_7": "b902f1b00f4ad0b1af5c80644f3daa705aab888ae311557d225a5f2bc92d49c9",
+        "deepseek_8": "b68c7665396cd712ba70b61cc996d6bef4658499bdfe08c7897b595d8ff063da",
+        "deepseek_9": "b8a583a6fbae0dc1d8df5adf05e8d2eb1ac3622e6863dbcac41bd2d9c8c3c1a4",
+        "deepseek_6_synonym": "21bff7edb21d119022b093a61be4214b1a7fcfbb1bc8e2ca673fd160d99d0a4d"
+    },
+    "protected_resource_sha256": {
+        "extraction_prompt": "1EC683BA22F1791F9C83AA6809691C936472B06A02CA734E37C03944EDCA387A",
+        "entity_ontology": "9A5C48001335D9F1C20547C04FF039E8BA1B8516FAB136B3D815E2CA4B0584F8",
+        "relation_ontology": "9D021F3A8046428B6B4A30649A6A364B57D86C1E4C86A987DFACA45BAE062EFA",
+        "synonym_rules": "F1B6BF550AFB8F9445E34C055724A42E2BE5BBF4E9BBBD1C2415416233C9FE02"
+    },
+    "file_count":  36,
+    "files":  [
+                  {
+                      "path":  "pipeline_metrics.py",
+                      "sha256":  "10d472e7f741a622c05bad015c488be081403174464f7105e6114f35d5200f06"
+                  },
+                  {
+                      "path":  "unified_pipeline.py",
+                      "sha256":  "4ee0a5b8fb31b7e3a3b34c5a57191495942a5bed85fd4926e66cc4ff8ed54213"
+                  },
+                  {
+                      "path":  "AcademicMap/llm_config.json",
+                      "sha256":  "e1b70a7d5c06882904934c730883b470dbc4f06622bafd18c0fba9c739e73597"
+                  },
+                  {
+                      "path":  "AcademicMap/requirements.txt",
+                      "sha256":  "81606a4aab60fd22ac506285977c1e2942612e3f38422ce562ea45ae66220f49"
+                  },
+                  {
+                      "path":  "AcademicMap/src/analyzer.py",
+                      "sha256":  "7012fdd3a947d733357d058632d10fc619572b9bdfb5a43e4a81c0b3fef00b1a"
+                  },
+                  {
+                      "path":  "AcademicMap/src/extractor.py",
+                      "sha256":  "155059caa818a7a32e126fd3d38235b308983c70751bc31d155ecfef51e46db5"
+                  },
+                  {
+                      "path":  "AcademicMap/src/incremental_jobs.py",
+                      "sha256":  "cc192b12a348a89176408c3a651ca53314f4cc04c2c9160cc14ecc8ef7b0f718"
+                  },
+                  {
+                      "path":  "AcademicMap/src/incremental_worker.py",
+                      "sha256":  "031fd00f3957c3ff2d2409b7d8bf370080878266607b374502bb10c1d357e8be"
+                  },
+                  {
+                      "path":  "AcademicMap/src/io_utils.py",
+                      "sha256":  "4d262215eceeb9731df423f9cd4eb69ec9a41b2048e8e2a4b485ad52f740dd94"
+                  },
+                  {
+                      "path":  "AcademicMap/src/main.py",
+                      "sha256":  "e8f5b386cd1a1c52982c0311fb24a0656dd0ff0c4c2c8de81a750f514a3f5522"
+                  },
+                  {
+                      "path":  "AcademicMap/src/taxonomy_builder.py",
+                      "sha256":  "3310f8d7706cacfce9aceede420537637dce1fcfd47c200abdf350a5479e0774"
+                  },
+                  {
+                      "path":  "AcademicMap/src/web_app.py",
+                      "sha256":  "f89926b970fe7d96d740e7da7a8a7cf8d56849f8688b2df2890f8641f1c40430"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/code.py",
+                      "sha256":  "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/community_hierarchy.py",
+                      "sha256":  "3124a05c722f6bd1e1993e6dba40737eda3e95485761706e7e1da80bcf79f6cf"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/community_hierarchy.yaml",
+                      "sha256":  "6c344c374bce7ddfe2a4510086bedc9ac841bca52641ac54b9c872f3779e3d02"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/community_report.py",
+                      "sha256":  "54acbd3a64e4bd33353d098f4466b11429c4d12a2ddaea499c3129b91618add0"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/consistency_test.py",
+                      "sha256":  "aeda063286fbfe0810627576f013dc8abdf9726cca16264a8a6137551d06aa5d"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/entities_synonym.py",
+                      "sha256":  "68f7602ac97d69ad18b87bd52b3d379f1b929f7a9478f7fe4c469c09c92ce20e"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/extract_relationships.py",
+                      "sha256":  "6e340725f757395c7ac8622c506d942a15931b8e5d64f4c20d69ba0410199668"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/extract_relationships_v0.py",
+                      "sha256":  "d01bc394a9c09de3272cbfeb74d03eccf00305b76f5592b04a9bb62b477121a9"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/frontend_bundle.py",
+                      "sha256":  "a8c90514b7da28af5527d227c750231a05c7a9e9fdb1caa278010fd95e2415ba"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/llm_output_utils.py",
+                      "sha256":  "9188925e68023df3de92344ae18a55b0660d57694d366a2cf5207f6569336982"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/main.py",
+                      "sha256":  "683797b2cedea17f45daf335874d770fa806b4e78fb385384c2bfa89c406704d"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/neo4j_export.py",
+                      "sha256":  "54a5f1dde590402db6ee26853b5952b34c0c2c481a9ddc31d36d5bb8b9e73611"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/ontology_entities.yaml",
+                      "sha256":  "9a5c48001335d9f1c20547c04ff039e8ba1b8516fab136b3d815e2ca4b0584f8"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/ontology_relations.yaml",
+                      "sha256":  "9d021f3a8046428b6b4a30649a6a364b57d86c1e4c86a987dfaca45bae062efa"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/orphan_diagnosis_prompts.yaml",
+                      "sha256":  "4cbd18571979eb85a8cb0489d9eef7f73e3719ffe3dc04ea94e014298ca97073"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/single.py",
+                      "sha256":  "8e268b5265c8be2a2e1d6a24c195750bed8de7794615c2d6c83c71d7200dc891"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/single_extraction_prompt.txt",
+                      "sha256":  "1ec683ba22f1791f9c83aa6809691c936472b06a02ca734e37c03944edca387a"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/synonym_cache.py",
+                      "sha256":  "76ccdf5e04e736f7f8149c50ab948eb56c45ce0b79423837952cdc474e09b826"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/synonym_decision_rules.yaml",
+                      "sha256":  "f1b6bf550afb8f9445e34c055724a42e2be5bbf4e9bbbd1c2415416233c9fe02"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/synonym_detector.py",
+                      "sha256":  "e418c8b27fd844145f3ce465ea042b349e5babd5a8639455bfc7120f79dae136"
+                  },
+                  {
+                      "path":  "methods_relationship_code_2/single_demo_kit/run_single_demo.py",
+                      "sha256":  "9aefdb95fd7bd9b26e0ce4005c811995f761273c7943a5e18d4f97976fd455ed"
+                  },
+                  {
+                      "path":  "tests/test_incremental_jobs.py",
+                      "sha256":  "44cf10fc9db43de139a75dba542640536c78e1bde5c61ee3963c8524a47c0ffc"
+                  },
+                  {
+                      "path":  "tests/test_performance_pipeline.py",
+                      "sha256":  "2664595b304f640e315b77b81c315d266e5b10252ca1700d07282bcdd6d8c9c2"
+                  },
+                  {
+                      "path":  "tests/test_web_jobs.py",
+                      "sha256":  "b8bda69556040830fe113d0015e65f534c500b111aa7fa82d96b2b1687513950"
+                  }
+              ]
+}
