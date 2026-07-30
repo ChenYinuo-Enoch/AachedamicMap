@@ -1,0 +1,10 @@
+Paper 1
+Title: DemoExtractor: ViT, contrastive learning, and ImageNet classification in one abstract
+Abstract: We study fine-tuning Vision Transformer (ViT) with contrastive learning on ImageNet-1k for image classification. ViT acts as the main backbone; we further apply knowledge distillation from a larger teacher model. To handle multimodal inputs we optionally fuse RGB video streams with a LiDAR-derived point cloud, and report improved robustness and efficiency versus a baseline ResNet trained only with cross-entropy. Feature fusion across stages improves segmentation quality on a held-out validation set while keeping computational cost moderate. The proposed pipeline is relevant to object detection as a downstream task but we focus on classification metrics. Code and checkpoints will be released.
+PDF: https://example.invalid/demo-paper-1
+================================================================================
+Paper 2
+Title: Shorter second paper for parser coverage (batch runs)
+Abstract: We adapt CLIP-style contrastive learning to video-text retrieval on MSR-VTT. A lightweight Transformer encoder replaces the original visual tower; experiments show higher mAP and better generalization.
+PDF: https://example.invalid/demo-paper-2
+================================================================================

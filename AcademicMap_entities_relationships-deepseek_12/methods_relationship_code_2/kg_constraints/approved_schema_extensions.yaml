@@ -1,0 +1,4 @@
+# Entries are promoted manually after reviewing schema_candidates.json.
+# Nothing in the automatic discovery stage writes to this file.
+relation_types: {}
+entity_subtypes: {}

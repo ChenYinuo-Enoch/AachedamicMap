@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+.env
+.DS_Store
+outputs/*.png
+outputs/*.html
+outputs/*.csv
+data/processed/*.json
+config/llm_config.local.json
+openai_api_key.txt

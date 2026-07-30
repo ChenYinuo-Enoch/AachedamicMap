@@ -1,0 +1,9 @@
+pipeline_profile: full
+constraint_mode: shadow
+schema_discovery_mode: local
+entity_resolution_mode: rules_llm
+candidate_strategy: topk
+name_top_k: 8
+profile_top_k: 8
+name_min_similarity: 0.60
+profile_min_similarity: 0.60

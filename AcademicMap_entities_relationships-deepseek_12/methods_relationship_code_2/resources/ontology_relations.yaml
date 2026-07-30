@@ -1,0 +1,623 @@
+# =============================================================================
+# ontology_relations.yaml — 关系类型本体（单一数据源，收敛版）
+#
+# 设计思路：
+# - 实体类型由 ontology_entities.yaml 定义。
+# - 关系抽取采用“原文证据驱动 + 本体关系归一化”：
+#   先在标题/摘要中找到明确表达实体关系的原文短语或句子，
+#   再根据实体类型对与本文件中的 relation_types 归一化为标准关系。
+# - relation_types 保持平铺结构，以兼容当前 single.py 的读取逻辑。
+# - pair_groups 标明该关系适用的实体类型对，便于维护和人工检查。
+# - domain / range 中的类型名必须与 ontology_entities.yaml 的 entity_types 键名一致。
+# - 本版刻意收敛关系词数量，避免同义关系碎片化。
+# =============================================================================
+
+relation_types:
+
+  # ---------------------------------------------------------------------------
+  # A. Method -> Method / Method -> Model / Model -> Model
+  # 技术依赖、结构组成、继承、替代、组合、兼容、迁移等关系
+  # ---------------------------------------------------------------------------
+
+
+
+  uses:
+    definition: >
+      A leverages B as an external component, tool, module, model, mechanism, data input, modality,
+      research object, or technical resource.
+      Use this for source wording such as uses, leverages, utilizes, employs, or relies on.
+      Do not use this when B is explicitly described as an internal component of A; use incorporates instead.
+    domain: [Method, Model]
+    range: [Method, Model, Object]
+    direction: "Method -> Method; Method -> Model; Method -> Object; Model -> Method; Model -> Model; Model -> Object"
+    pair_groups: [Method-Method, Method-Model, Model-Model, Method-Object, Model-Object]
+    examples:
+      - "FreeMCG uses ensemble Kalman filters."
+      - "MamEVSR uses Mamba."
+      - "EventGPT uses LLM."
+      - "region prompting uses a segmentation mask."
+
+  incorporates:
+    definition: >
+      A explicitly contains, embeds, integrates, includes, comprises, or consists of B as an internal
+      component, block, module, sub-network, or sub-model.
+      Prefer this over uses when the source expresses part-whole structure.
+    domain: [Method, Model]
+    range: [Method, Model]
+    direction: "Method -> Method; Method -> Model; Model -> Method; Model -> Model"
+    pair_groups: [Method-Method, Method-Model, Model-Model]
+    examples:
+      - "MamEVSR incorporates cMamba block."
+      - "EventGPT incorporates event encoder."
+      - "ROICtrl incorporates ROI-Unpool."
+
+  extends:
+    definition: >
+      A is an explicit extension, variant, augmentation, or enhanced version of B.
+      Use this when the source wording states extends, augments, is an extension of, or is adapted from as a direct variant.
+    domain: [Method, Model]
+    range: [Method, Model]
+    direction: "Method -> Method; Method -> Model; Model -> Method; Model -> Model"
+    pair_groups: [Method-Method, Method-Model, Model-Model]
+    examples:
+      - "EntitySAM extends SAM 2."
+      - "TSAM extends SAM."
+      - "ComRoPE extends Rotary Positional Encoding."
+
+  builds_upon:
+    definition: >
+      A is based on B or constructed on top of B, while preserving B as a foundation.
+      Use this for source wording such as builds on, builds upon, based on, or derived from.
+      Do not use extends unless A is clearly presented as a direct extension or variant of B.
+    domain: [Method, Model]
+    range: [Method, Model]
+    direction: "Method -> Method; Method -> Model; Model -> Method; Model -> Model"
+    pair_groups: [Method-Method, Method-Model, Model-Model]
+    examples:
+      - "Ref-GS builds upon Gaussian splatting."
+      - "S2Gaussian builds upon 3D Gaussian Splatting."
+
+  improves_upon:
+    definition: >
+      A explicitly overcomes limitations, shortcomings, weaknesses, or failures of B, or is explicitly
+      presented as outperforming B as a named prior Method or Model.
+      Use this only when B is a Method or Model, not a performance metric.
+    domain: [Method, Model]
+    range: [Method, Model]
+    direction: "Method -> Method; Method -> Model; Model -> Method; Model -> Model"
+    pair_groups: [Method-Method, Method-Model, Model-Model]
+    examples:
+      - "M3amba improves upon Mamba."
+      - "FreeMCG improves upon traditional gradient."
+
+  replaces:
+    definition: >
+      A substitutes for, removes the need for, or replaces B in a method or model pipeline.
+    domain: [Method, Model]
+    range: [Method, Model]
+    direction: "Method -> Method; Method -> Model; Model -> Method; Model -> Model"
+    pair_groups: [Method-Method, Method-Model, Model-Model]
+    examples:
+      - "TSAM replaces SAM's user-interactive prompting mechanism."
+      - "DeRS replaces dense expert weights."
+
+  combines:
+    definition: >
+      A merges, jointly uses, or unifies B with other techniques, methods, or models.
+      Use this only when the source explicitly describes combination, fusion, joint use, or unification.
+    domain: [Method, Model]
+    range: [Method, Model]
+    direction: "Method -> Method; Method -> Model; Model -> Method; Model -> Model"
+    pair_groups: [Method-Method, Method-Model, Model-Model]
+    examples:
+      - "The method combines hierarchical learning and parametric modeling."
+      - "CrossFlow combines flow matching and variational encoders."
+
+  is_compatible_with:
+    definition: >
+      A is explicitly compatible with B. Use this only when compatibility is directly stated.
+    domain: [Method, Model]
+    range: [Method, Model]
+    direction: "Method -> Method; Method -> Model; Model -> Method; Model -> Model"
+    pair_groups: [Method-Method, Method-Model, Model-Model]
+    examples:
+      - "ROICtrl is compatible with ControlNet."
+      - "ROICtrl is compatible with IP-Adapter."
+
+  transfers_from:
+    definition: >
+      A transfers knowledge, policy, representations, parameters, or capabilities from Model B.
+    domain: [Method, Model]
+    range: [Model]
+    direction: "Method -> Model; Model -> Model"
+    pair_groups: [Method-Model, Model-Model]
+    examples:
+      - "MoManipVLA transfers from pre-trained VLA models."
+
+  distills_from:
+    definition: >
+      A distills knowledge, supervision, representations, or behavior from Model B.
+    domain: [Method, Model]
+    range: [Model]
+    direction: "Method -> Model; Model -> Model"
+    pair_groups: [Method-Model, Model-Model]
+    examples:
+      - "student model distills from teacher model."
+
+  adapts:
+    definition: >
+      Method A adapts Model B to a new domain, task, modality, setting, or inference condition.
+    domain: [Method]
+    range: [Model]
+    direction: "Method -> Model"
+    pair_groups: [Method-Model]
+    examples:
+      - "Test-Time Adversarial Prompt Tuning adapts CLIP."
+      - "policy adaptation adapts pre-trained VLA models."
+
+  trains:
+    definition: >
+      Method A trains Model B or provides the training procedure for Model B.
+    domain: [Method]
+    range: [Model]
+    direction: "Method -> Model"
+    pair_groups: [Method-Model]
+    examples:
+      - "self-supervised learning trains the depth estimator."
+
+  fine_tunes:
+    definition: >
+      Method A fine-tunes Model B or updates its parameters for a specific task, domain, or dataset.
+    domain: [Method]
+    range: [Model]
+    direction: "Method -> Model"
+    pair_groups: [Method-Model]
+    examples:
+      - "instruction tuning fine-tunes EventGPT."
+
+  compresses:
+    definition: >
+      Method A compresses, sparsifies, quantizes, prunes, or reduces the size or computation of Model B.
+    domain: [Method]
+    range: [Model]
+    direction: "Method -> Model"
+    pair_groups: [Method-Model]
+    examples:
+      - "DeRS Compression compresses upcycled MoE models."
+
+  prompts:
+    definition: >
+      Method A controls, adapts, or conditions Model B through prompts or prompt-like inputs.
+    domain: [Method]
+    range: [Model]
+    direction: "Method -> Model"
+    pair_groups: [Method-Model]
+    examples:
+      - "Test-Time Adversarial Prompt Tuning prompts CLIP."
+
+  conditions:
+    definition: >
+      Method A provides conditioning information to Model B.
+    domain: [Method]
+    range: [Model]
+    direction: "Method -> Model"
+    pair_groups: [Method-Model]
+    examples:
+      - "4D radar conditioning conditions the diffusion model."
+
+  aligns:
+    definition: >
+      Method A aligns representations, modalities, distributions, predictions, or model spaces in Method or Model B.
+    domain: [Method]
+    range: [Method, Model]
+    direction: "Method -> Method; Method -> Model"
+    pair_groups: [Method-Method, Method-Model]
+    examples:
+      - "representation alignment aligns CLIP embeddings."
+      - "optimal transport aligns heterogeneous modalities."
+
+  optimizes:
+    definition: >
+      Method A optimizes Method or Model B, its parameters, outputs, representations, prompts, or internal states.
+      Use this only when the source explicitly expresses optimization.
+    domain: [Method]
+    range: [Method, Model]
+    direction: "Method -> Method; Method -> Model"
+    pair_groups: [Method-Method, Method-Model]
+    examples:
+      - "variance minimization optimizes test-time training."
+      - "adversarial prompt tuning optimizes CLIP prompts."
+
+  supervises:
+    definition: >
+      Method A provides supervision signals, pseudo-labels, losses, or training targets for Method or Model B.
+      Use this only when the source explicitly expresses supervision.
+    domain: [Method]
+    range: [Method, Model]
+    direction: "Method -> Method; Method -> Model"
+    pair_groups: [Method-Method, Method-Model]
+    examples:
+      - "rectification-specific supervision supervises matcher network training."
+
+  outperforms:
+    definition: >
+      A is explicitly reported to outperform B as a named prior Method, Model, baseline, or family of methods/models.
+      Use this only when B is an extracted Method or Model, not when the object is a metric.
+    domain: [Method, Model]
+    range: [Method, Model]
+    direction: "Method -> Method; Method -> Model; Model -> Method; Model -> Model"
+    pair_groups: [Method-Method, Method-Model, Model-Model]
+    examples:
+      - "EntitySAM outperforms previous unified video segmentation methods."
+      - "M3amba outperforms Transformers."
+
+  # ---------------------------------------------------------------------------
+  # B. Method/Model -> Performance_Qualitative / Performance_Quantitative
+  # 性能、优劣势、指标关系。为避免碎片化，本版将 enhances/mitigates/preserves/causes
+  # 归并到 improves/reduces/maintains/suffers_from 等核心关系中。
+  # ---------------------------------------------------------------------------
+
+  achieves:
+    definition: >
+      A obtains, reaches, or demonstrates performance B.
+      Use this for achieved qualitative properties or reported quantitative metrics.
+    domain: [Method, Model]
+    range: [Performance_Qualitative, Performance_Quantitative]
+    direction: "Method -> Performance_Qualitative; Method -> Performance_Quantitative; Model -> Performance_Qualitative; Model -> Performance_Quantitative"
+    pair_groups: [Method-Performance_Qualitative, Method-Performance_Quantitative, Model-Performance_Qualitative, Model-Performance_Quantitative]
+    examples:
+      - "EventGPT achieves reasoning capability."
+      - "RENO achieves 10 fps."
+      - "M3amba achieves accuracy."
+
+  improves:
+    definition: >
+      A improves, enhances, strengthens, or increases desirable performance B.
+      Use this for qualitative properties such as robustness, generalization, consistency, quality,
+      controllability, semantic awareness, or for quantitative metrics such as accuracy, F1 score, IoU, or mAP.
+    domain: [Method, Model]
+    range: [Performance_Qualitative, Performance_Quantitative]
+    direction: "Method -> Performance_Qualitative; Method -> Performance_Quantitative; Model -> Performance_Qualitative; Model -> Performance_Quantitative"
+    pair_groups: [Method-Performance_Qualitative, Method-Performance_Quantitative, Model-Performance_Qualitative, Model-Performance_Quantitative]
+    examples:
+      - "TAPT improves robustness."
+      - "M3amba improves accuracy."
+      - "Multi-view Fusion Guidance improves multi-view consistency."
+
+  reduces:
+    definition: >
+      A reduces, decreases, mitigates, alleviates, or lowers negative performance B,
+      including computational cost, error, latency, overhead, memory, vulnerability, inconsistency, degradation, or bias.
+    domain: [Method, Model]
+    range: [Performance_Qualitative, Performance_Quantitative]
+    direction: "Method -> Performance_Qualitative; Method -> Performance_Quantitative; Model -> Performance_Qualitative; Model -> Performance_Quantitative"
+    pair_groups: [Method-Performance_Qualitative, Method-Performance_Quantitative, Model-Performance_Qualitative, Model-Performance_Quantitative]
+    examples:
+      - "ROI-Unpool reduces computational overhead."
+      - "PRO reduces FPR@95."
+      - "Attention-Guided Trimming reduces multi-view inconsistency."
+
+  maintains:
+    definition: >
+      A maintains, preserves, or retains performance B while performing its task or under another change.
+      Use this for preserving accuracy, clean performance, robustness, geometric relations, quality, or efficiency.
+    domain: [Method, Model]
+    range: [Performance_Qualitative, Performance_Quantitative]
+    direction: "Method -> Performance_Qualitative; Method -> Performance_Quantitative; Model -> Performance_Qualitative; Model -> Performance_Quantitative"
+    pair_groups: [Method-Performance_Qualitative, Method-Performance_Quantitative, Model-Performance_Qualitative, Model-Performance_Quantitative]
+    examples:
+      - "TAPT maintains clean performance."
+      - "M3amba maintains low computational costs."
+      - "FreeMCG maintains faithfulness."
+
+  suffers_from:
+    definition: >
+      A has, exhibits, or suffers from a qualitative limitation, weakness, vulnerability, inefficiency,
+      inconsistency, degradation, or failure B.
+      Use this for negative properties explicitly attributed to a Method or Model.
+    domain: [Method, Model, Object]
+    range: [Performance_Qualitative]
+    direction: "Method -> Performance_Qualitative; Model -> Performance_Qualitative; Object -> Performance_Qualitative"
+    pair_groups: [Method-Performance_Qualitative, Model-Performance_Qualitative, Object-Performance_Qualitative]
+    examples:
+      - "vanilla Mamba suffers from contextual forgetting."
+      - "existing methods suffer from high computational cost."
+      - "conditional embeddings suffer from redundancy."
+
+  measured_by:
+    definition: >
+      A is evaluated, measured, or quantified using quantitative metric B.
+      Use this only when B is a metric, score, rate, error, speed, memory, resource measure, or numeric indicator,
+      and the source describes evaluation criteria rather than reporting a gain/result.
+    domain: [Method, Model]
+    range: [Performance_Quantitative]
+    direction: "Method -> Performance_Quantitative; Model -> Performance_Quantitative"
+    pair_groups: [Method-Performance_Quantitative, Model-Performance_Quantitative]
+    examples:
+      - "M3amba measured by accuracy."
+      - "PRO measured by FPR@95."
+      - "RENO measured by FPS."
+
+  # ---------------------------------------------------------------------------
+  # C. Model/Method -> Task
+  # 任务关系。默认使用 addresses；仅在原文明确表达时使用更具体关系。
+  # ---------------------------------------------------------------------------
+
+  addresses:
+    definition: >
+      A solves, tackles, addresses, targets, or is designed for Task B.
+      Use this as the default relation for Model/Method-to-Task problem solving.
+    domain: [Method, Model]
+    range: [Task]
+    direction: "Method -> Task; Model -> Task"
+    pair_groups: [Method-Task, Model-Task]
+    examples:
+      - "MamEVSR addresses event-based video super-resolution."
+      - "FreeMCG addresses feature attribution."
+      - "EntitySAM addresses video entity segmentation."
+
+  enables:
+    definition: >
+      A makes Task B possible or enables the capability required for Task B.
+      Use this only when the source explicitly states enable/enables/enabling.
+    domain: [Method, Model]
+    range: [Task]
+    direction: "Method -> Task; Model -> Task"
+    pair_groups: [Method-Task, Model-Task]
+    examples:
+      - "ROI-Unpool enables regional instance control."
+      - "BlobGEN-Vid enables controllable video generation."
+
+  applied_to:
+    definition: >
+      Method or Model A is explicitly applied to Task or Object B. Use this only when the source says
+      applied to, applies to, or an equivalent direct application expression.
+    domain: [Method, Model]
+    range: [Task, Object]
+    direction: "Method -> Task; Method -> Object; Model -> Task; Model -> Object"
+    pair_groups: [Method-Task, Method-Object, Model-Task, Model-Object]
+    examples:
+      - "FreeMCG applied to counterfactual generation."
+      - "FreeMCG applied to feature attribution."
+      - "the model is applied to point clouds."
+
+  trained_for:
+    definition: >
+      A is trained for Task B or optimized with Task B as a training objective.
+      Use this only when training for the task is explicit.
+    domain: [Method, Model]
+    range: [Task]
+    direction: "Method -> Task; Model -> Task"
+    pair_groups: [Method-Task, Model-Task]
+    examples:
+      - "M3amba trained for whole slide image classification."
+
+  trained_on:
+    definition: >
+      A is explicitly trained, pre-trained, or fine-tuned using Object B as its dataset, corpus,
+      samples, signal collection, or training data resource. Use trained_for instead when B is a Task.
+    domain: [Method, Model]
+    range: [Object]
+    direction: "Method -> Object; Model -> Object"
+    pair_groups: [Method-Object, Model-Object]
+    examples:
+      - "MVPFormer is trained on the SWEC iEEG dataset."
+      - "the model is pre-trained on image-text pairs."
+
+  evaluated_on:
+    definition: >
+      A is explicitly evaluated, tested, validated, or benchmarked on Object B as a dataset,
+      benchmark, environment, platform, population, or evaluation data resource.
+    domain: [Method, Model]
+    range: [Object]
+    direction: "Method -> Object; Model -> Object"
+    pair_groups: [Method-Object, Model-Object]
+    examples:
+      - "3DGEER is evaluated on pinhole and fisheye datasets."
+      - "the agents are evaluated on DEEPSYNTH."
+
+  # ---------------------------------------------------------------------------
+  # D. Task -> Object
+  # 任务作用对象关系。任务短语本身可以作为证据，例如 “tumor segmentation”。
+  # ---------------------------------------------------------------------------
+
+  acts_on:
+    definition: >
+      Task, Method, or Model A operates on or directly targets Object B as the research object, input,
+      target, modality, signal, physical entity, biological entity, environment, or data representation.
+      Use this as a generic fallback only when no more specific valid relation fits the source wording.
+    domain: [Task, Method, Model]
+    range: [Object]
+    direction: "Task -> Object; Method -> Object; Model -> Object"
+    pair_groups: [Task-Object, Method-Object, Model-Object]
+    examples:
+      - "video-text retrieval acts on video."
+      - "mobile manipulation acts on robot."
+      - "the pruning method acts on conditional embeddings."
+
+  processes:
+    definition: >
+      Task, Method, or Model A explicitly processes or analyzes Object B as input data, modality,
+      signal, content, or another research object.
+    domain: [Task, Method, Model]
+    range: [Object]
+    direction: "Task -> Object; Method -> Object; Model -> Object"
+    pair_groups: [Task-Object, Method-Object, Model-Object]
+    examples:
+      - "image restoration processes image."
+      - "LiDAR point cloud compression processes 3D LiDAR point clouds."
+
+  detects:
+    definition: >
+      Task, Method, or Model A explicitly detects or locates Object B.
+    domain: [Task, Method, Model]
+    range: [Object]
+    direction: "Task -> Object; Method -> Object; Model -> Object"
+    pair_groups: [Task-Object, Method-Object, Model-Object]
+    examples:
+      - "3D object detection detects object."
+      - "tumor detection detects tumor."
+
+  segments:
+    definition: >
+      Task, Method, or Model A explicitly segments Object B.
+    domain: [Task, Method, Model]
+    range: [Object]
+    direction: "Task -> Object; Method -> Object; Model -> Object"
+    pair_groups: [Task-Object, Method-Object, Model-Object]
+    examples:
+      - "tumor segmentation segments tumor."
+      - "video entity segmentation segments video entity."
+
+  classifies:
+    definition: >
+      Task, Method, or Model A explicitly classifies Object B.
+    domain: [Task, Method, Model]
+    range: [Object]
+    direction: "Task -> Object; Method -> Object; Model -> Object"
+    pair_groups: [Task-Object, Method-Object, Model-Object]
+    examples:
+      - "whole slide image classification classifies whole slide image."
+      - "image classification classifies image."
+
+  generates:
+    definition: >
+      Task, Method, or Model A explicitly generates, synthesizes, or produces Object B as an output.
+    domain: [Task, Method, Model]
+    range: [Object]
+    direction: "Task -> Object; Method -> Object; Model -> Object"
+    pair_groups: [Task-Object, Method-Object, Model-Object]
+    examples:
+      - "text-to-image generation generates image."
+      - "text-to-video generation generates video."
+      - "SCISOR generates protein samples."
+
+  reconstructs:
+    definition: >
+      Task, Method, or Model A explicitly reconstructs Object B.
+    domain: [Task, Method, Model]
+    range: [Object]
+    direction: "Task -> Object; Method -> Object; Model -> Object"
+    pair_groups: [Task-Object, Method-Object, Model-Object]
+    examples:
+      - "3D reconstruction reconstructs 3D scene."
+      - "avatar reconstruction reconstructs avatar."
+
+  estimates:
+    definition: >
+      Task, Method, or Model A explicitly estimates Object B.
+    domain: [Task, Method, Model]
+    range: [Object]
+    direction: "Task -> Object; Method -> Object; Model -> Object"
+    pair_groups: [Task-Object, Method-Object, Model-Object]
+    examples:
+      - "depth estimation estimates depth."
+      - "6D pose estimation estimates 6D object pose."
+
+  retrieves:
+    definition: >
+      Task, Method, or Model A explicitly retrieves Object B.
+    domain: [Task, Method, Model]
+    range: [Object]
+    direction: "Task -> Object; Method -> Object; Model -> Object"
+    pair_groups: [Task-Object, Method-Object, Model-Object]
+    examples:
+      - "video-text retrieval retrieves video."
+
+  tracks:
+    definition: >
+      Task, Method, or Model A explicitly tracks Object B.
+    domain: [Task, Method, Model]
+    range: [Object]
+    direction: "Task -> Object; Method -> Object; Model -> Object"
+    pair_groups: [Task-Object, Method-Object, Model-Object]
+    examples:
+      - "object tracking tracks object."
+      - "video entity segmentation tracks video entity."
+
+  predicts:
+    definition: >
+      Task, Method, or Model A explicitly predicts Object B.
+    domain: [Task, Method, Model]
+    range: [Object]
+    direction: "Task -> Object; Method -> Object; Model -> Object"
+    pair_groups: [Task-Object, Method-Object, Model-Object]
+    examples:
+      - "trajectory prediction predicts trajectory."
+
+  manipulates:
+    definition: >
+      Task, Method, or Model A explicitly manipulates Object B.
+    domain: [Task, Method, Model]
+    range: [Object]
+    direction: "Task -> Object; Method -> Object; Model -> Object"
+    pair_groups: [Task-Object, Method-Object, Model-Object]
+    examples:
+      - "mobile manipulation manipulates robot arm."
+
+  controls:
+    definition: >
+      Task, Method, or Model A explicitly controls Object B.
+    domain: [Task, Method, Model]
+    range: [Object]
+    direction: "Task -> Object; Method -> Object; Model -> Object"
+    pair_groups: [Task-Object, Method-Object, Model-Object]
+    examples:
+      - "camera control controls camera."
+
+# =============================================================================
+# 关系消歧规则
+# =============================================================================
+
+disambiguation_rules:
+  - >
+    Relationship extraction is evidence-driven: first identify an explicit source phrase or sentence
+    in the title or abstract that states the relationship, then normalize it to one relation type here.
+  - >
+    Do not create a relationship merely because two entities co-occur. If no explicit source evidence
+    connects the two extracted entities, do not output a relationship.
+  - >
+    Preserve the source evidence's semantic direction, predicate meaning, and voice. Do not reverse
+    subject/object roles unless the source is passive and the normalized relation requires active order.
+  - >
+    Choose the most specific relation that matches the source wording and the entity type pair.
+    For example, prefer "extends" over "uses" when the source states that A extends B.
+  - >
+    Distinguish "uses" from "incorporates": use "incorporates" for internal part-whole structure
+    such as comprises, includes, contains, or consists of; use "uses" for external leverage, input,
+    modality, research object, data resource, or technical reliance.
+  - >
+    Distinguish "extends" from "builds_upon": use "extends" only for a direct extension, variant,
+    or augmentation; use "builds_upon" for based-on or constructed-on-top-of relationships.
+  - >
+    Use "improves_upon" only for relationships between Method/Model entities when A explicitly
+    overcomes limitations of or outperforms B. Use "improves" for performance properties or metrics.
+  - >
+    Use "measured_by" only when the object is a quantitative metric or numeric evaluation indicator
+    and the source describes evaluation criteria. Use "achieves", "improves", or "reduces" when
+    the source reports a result, gain, improvement, reduction, or score on that metric.
+  - >
+    For Model/Method -> Task relations, use "addresses" as the default. Use "enables", "applied_to",
+    or "trained_for" only when the source explicitly expresses those meanings. For Model/Method ->
+    Object, distinguish "trained_on" from "evaluated_on" and use "uses", "acts_on", "generates",
+    or "applied_to" only when the source wording supports that role.
+  - >
+    Use "trained_on" only for training data and "evaluated_on" only for evaluation datasets,
+    benchmarks, environments, platforms, populations, or test data. A dataset mentioned only as
+    background does not justify either relation.
+  - >
+    For Object targets, preserve the explicit source subject. If a Model or Method directly uses,
+    acts on, generates, or is applied to an Object, do not invent an intermediate Task solely to make
+    the type pair fit. If the source subject is a Task, retain the Task -> Object relation.
+  - >
+    For Task -> Object relations, the task phrase itself may serve as source evidence when it explicitly
+    contains both the task action and the object, such as "tumor segmentation" or "3D object detection".
+  - >
+    When the source is a Task, prefer the most specific valid verb (detects, segments, classifies,
+    generates, reconstructs, estimates, retrieves, tracks, predicts, manipulates, controls) over
+    "acts_on". When the source is a Model or Method, use only relations whose Domain explicitly allows it.
+  - >
+    If the relationship does not clearly fit any defined relation type and domain/range constraint,
+    do not output it.
+  - >
+    Final output should contain only the normalized relationship sentence, not the source evidence.

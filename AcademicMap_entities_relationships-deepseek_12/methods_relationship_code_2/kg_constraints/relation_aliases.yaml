@@ -1,0 +1,14 @@
+relation_aliases:
+  utilizes: uses
+  utilises: uses
+  takes_as_input: uses
+  operates_on: acts_on
+  acts_upon: acts_on
+  produces: generates
+  pretrained_on: trained_on
+  pre_trained_on: trained_on
+  fine_tuned_on: trained_on
+  tested_on: evaluated_on
+  validated_on: evaluated_on
+  benchmarked_on: evaluated_on
+  helps_with: addresses

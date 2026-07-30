@@ -1,0 +1,11 @@
+name_top_k: 8
+profile_top_k: 8
+name_min_similarity: 0.60
+profile_min_similarity: 0.60
+profile_max_contexts: 3
+profile_context_max_chars: 240
+profile_max_neighbors: 5
+embedding_batch_size: 128
+algorithm_version: multiview-name-context-v1
+schema_version: academicmap-six-types-v1
+approved_decisions_file: approved_entity_decisions.yaml

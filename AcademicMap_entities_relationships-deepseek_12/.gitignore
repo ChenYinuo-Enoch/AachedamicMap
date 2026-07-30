@@ -1,0 +1,13 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+*.log
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+runtime/
+runtime-dev/
+runs/
+AcademicMap/outputs/
+AcademicMap/data/processed/

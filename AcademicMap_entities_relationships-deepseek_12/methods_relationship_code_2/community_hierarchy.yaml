@@ -1,0 +1,7 @@
+algorithm: leiden_recursive
+max_cluster_size: 10
+max_depth: 5
+resolution: 1.0
+seed: 3735928559
+include_isolated_entities: true
+orphan_strategy: singleton

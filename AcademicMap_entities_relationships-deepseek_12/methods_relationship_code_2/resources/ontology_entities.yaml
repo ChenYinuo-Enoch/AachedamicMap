@@ -1,0 +1,280 @@
+# =============================================================================
+# ontology_entities.yaml — 实体类型本体（单一数据源）
+#
+# - entity_types          ：类别划分与各类型 definition / examples / exclude；
+#                           顶层「键名」= 合法类型名 → 自动用于：
+#                             • single.py 里解析 ###ONTOLOGY### 时的白名单（get_valid_entity_types）
+#                             • single_extraction_prompt.txt 占位符 {{VALID_ENTITY_TYPES}}
+# - entity_type_tie_break_priority（可选）：
+#                           Step 2 实体类型票数平局、且 LLM 调用失败时的确定性消解顺序。
+#                           若省略，则采用 entity_types 的键顺序。
+#
+# 修改类别划分：只需改本文件中上述段落；一般无需再改 single.py / entities_synonym.py。
+# =============================================================================
+entity_type_tie_break_priority:
+  - Model
+  - Method
+  - Task
+  - Object
+  - Performance_Quantitative
+  - Performance_Qualitative
+
+entity_types:
+
+  Model:
+    definition: >
+      A complete model, network, architecture, framework, system, backbone, foundation model,
+      pretrained model, software agent, or named computational entity that can be trained, deployed,
+      called, extended, evaluated, or compared as an integrated whole. Model is the overall
+      computational subject, not a low-level operation, task, research object, or evaluation outcome.
+    examples:
+      - NeRF
+      - Transformer
+      - ResNet
+      - CLIP
+      - SAM
+      - Mamba
+      - Diffusion Model
+      - MamEVSR
+      - EventGPT
+      - EntitySAM
+      - M3amba
+    exclude:
+      - contrastive learning
+      - knowledge distillation
+      - diffusion sampling
+      - feature fusion
+      - object detection
+      - accuracy
+      - robustness
+      - robot
+      - vehicle
+
+  Method:
+    definition: >
+      A specific method, algorithm, technique, module, mechanism, loss function, training strategy,
+      inference strategy, optimization strategy, adaptation strategy, fusion strategy, sampling
+      strategy, matching strategy, regularization, or processing pipeline used to build, improve,
+      train, adapt, control, or apply a model. Method describes how something is done.
+    examples:
+      - contrastive learning
+      - knowledge distillation
+      - diffusion sampling
+      - prompt tuning
+      - feature fusion
+      - ROI-Unpool
+      - hard negative mining
+      - cross-attention
+      - rectification-specific supervision
+      - attention-guided trimming
+      - denoising diffusion
+      - motion planning
+      - 3D Gaussian Splatting
+    exclude:
+      - NeRF
+      - Transformer
+      - CLIP
+      - image classification
+      - object detection
+      - robot
+      - robustness
+      - F1 score
+
+  Task:
+    definition: >
+      A well-defined research problem, objective, or application goal that a model or method is
+      designed to solve. Task describes what is being done, usually with action nouns such as
+      classification, detection, segmentation, generation, reconstruction, retrieval, estimation,
+      prediction, tracking, adaptation, rectification, compression, restoration, or manipulation.
+    examples:
+      - image classification
+      - object detection
+      - text-to-image generation
+      - semantic segmentation
+      - video super-resolution
+      - 3D reconstruction
+      - depth estimation
+      - video-text retrieval
+      - tumor segmentation
+      - mobile manipulation
+      - out-of-distribution detection
+    exclude:
+      - image
+      - video
+      - object
+      - tumor
+      - robot
+      - vehicle
+      - Transformer
+      - accuracy
+      - robustness
+
+  Object:
+    definition: >
+      The research or action object: the entity, material, signal, data form, modality, environment,
+      domain target, or information representation that the paper directly studies, or that a Task,
+      Model, or Method explicitly processes, analyzes, uses as input, generates, predicts, controls,
+      reconstructs, measures, or evaluates. Object answers "what is being studied or acted on?" It may
+      be physical or biological, such as a UAV, vehicle, robot, tumor, molecule, or protein, and it may
+      also be informational or sensory, such as an image, video, point cloud, trajectory, LiDAR, fMRI,
+      mask, embedding, or matrix. Assign Object from this contextual role, not merely because a phrase
+      is a noun or because no other type seems convenient.
+    examples:
+      - UAV
+      - vehicle
+      - car
+      - pedestrian
+      - robot
+      - tumor
+      - molecule
+      - protein
+      - image
+      - video
+      - point cloud
+      - LiDAR
+      - 4D radar
+      - trajectory
+      - segmentation mask
+      - conditional embedding
+    exclude:
+      - Transformer
+      - LLM-powered software agent
+      - feature fusion
+      - object detection
+      - accuracy
+      - robustness
+      - tumor segmentation
+      - video-text retrieval
+      - image classification
+      - mobile manipulation
+
+  Performance_Qualitative:
+    definition: >
+      A qualitative performance-related entity that describes, compares, or characterizes how well
+      a model, method, or system works without being a directly computed numeric metric. This type
+      covers strengths, weaknesses, limitations, abilities, quality, robustness, generalization,
+      efficiency, consistency, controllability, scalability, fidelity, safety, transferability,
+      interpretability, computational cost, and similar qualitative performance properties.
+    examples:
+      - robustness
+      - generalization
+      - efficiency
+      - scalability
+      - rendering quality
+      - segmentation quality
+      - multi-view consistency
+      - controllability
+      - faithfulness
+      - adversarial robustness
+      - parameter efficiency
+      - computational cost
+    exclude:
+      - accuracy
+      - F1 score
+      - IoU
+      - mAP
+      - RMSE
+      - FPS
+      - efficient attention
+      - robust depth estimation
+      - high-fidelity mesh generation
+      - generalizable tumor segmentation
+      - object detection
+      - Transformer
+
+  Performance_Quantitative:
+    definition: >
+      A quantitative evaluation metric, score, or measurable indicator used to evaluate the
+      performance, quality, accuracy, cost, speed, or efficiency of a model, method, task result,
+      or system. This type is for metrics that can be computed, reported in tables, compared with
+      numbers, or expressed as percentages, scores, rates, distances, errors, speed, memory, or
+      resource consumption.
+    examples:
+      - accuracy
+      - precision
+      - recall
+      - F1 score
+      - IoU
+      - mAP
+      - PSNR
+      - SSIM
+      - RMSE
+      - MAE
+      - FPS
+      - latency
+      - FPR@95
+      - R@1
+      - R@sum
+      - mAUROC
+      - bit-rate savings
+      - success rate
+    exclude:
+      - robustness
+      - generalization
+      - efficiency
+      - rendering quality
+      - segmentation quality
+      - object detection
+      - robust depth estimation
+      - Transformer
+
+
+disambiguation_rules:
+  - >
+    The conceptual top-level ontology has five mutually exclusive families: Model, Method, Task,
+    Object, and Performance. For output compatibility and finer labeling, the Performance family is
+    split into exactly two valid output labels: Performance_Qualitative and Performance_Quantitative.
+    Do not output the bare label Performance.
+  - >
+    Every extracted entity must be assigned exactly one output type. Valid output types are Model,
+    Method, Task, Object, Performance_Qualitative, and Performance_Quantitative. Do not assign
+    multiple types to the same entity.
+  - >
+    Classify by the entity's role in the given title and abstract, not by surface words alone. The
+    same term may be Model in one paper and Method in another if its contextual role changes.
+  - >
+    Object is role-based, not limited to physical objects. Ask what the paper directly studies or
+    what a Task, Model, or Method acts on, processes, receives as input, generates, predicts,
+    controls, reconstructs, measures, or evaluates. A UAV, vehicle, image, video, point cloud,
+    trajectory, biological entity, signal, mask, embedding, or matrix can be Object when it fills
+    that role. Do not use Object as a generic fallback for an uncertain noun phrase.
+  - >
+    Model vs Method: classify an entity as Model if it is an integrated model, network, architecture,
+    framework, system, backbone, foundation model, pretrained model, or named model that can be used
+    as a whole. Classify it as Method if it is a component, algorithm, operation, module, loss,
+    training/inference strategy, optimization, fusion, sampling, or adaptation technique.
+  - >
+    Task vs Object: phrases ending in or centered on actions such as detection, segmentation,
+    classification, generation, reconstruction, retrieval, estimation, prediction, tracking,
+    rectification, compression, restoration, or manipulation are usually Task. The concrete thing
+    being detected, segmented, classified, generated, reconstructed, retrieved, estimated, tracked,
+    compressed, restored, or manipulated is Object.
+  - >
+    Model/Method vs Object: an integrated computational actor such as a network, framework, solver,
+    or software agent is Model; an operation, module, loss, strategy, or algorithmic mechanism is
+    Method. The entity or data representation that either one studies, consumes, changes, or produces
+    is Object. Being studied by a paper does not turn a Model or Method into Object.
+  - >
+    Method vs Performance: do not classify an entity as a Performance subtype merely because its name
+    contains adjectives such as efficient, robust, accurate, high-fidelity, or generalizable. If the
+    whole phrase names a technique, module, framework, or task, classify it as Method, Model, or Task
+    according to its contextual role.
+  - >
+    Performance subtype rule: use Performance_Qualitative for non-metric descriptions of strengths,
+    weaknesses, limitations, abilities, robustness, generalization, efficiency, quality, consistency,
+    controllability, scalability, safety, or cost. Use Performance_Quantitative for concrete metrics,
+    scores, rates, percentages, errors, distances, speed, memory, or resource measures such as
+    accuracy, F1 score, IoU, mAP, RMSE, FPS, latency, FPR@95, R@1, R@sum, and mAUROC.
+  - >
+    If an expression contains both a qualitative performance property and a quantitative value, extract
+    the metric name as Performance_Quantitative when the metric itself is named; extract the qualitative
+    property as Performance_Qualitative only if it is a separate core entity in the text.
+  - >
+    Do not extract dataset names or benchmark names as core entities unless they play a central role
+    in the paper's contribution, training, or evaluation. If a named dataset or benchmark is central
+    and must be extracted, classify it as Object because it is the data resource on which the model
+    or method acts, rather than a separate top-level Dataset or Benchmark type. Do not extract generic
+    background mentions such as "several datasets" or "standard benchmarks" as core entities.
+  - >
+    If a term does not clearly fit any of Model, Method, Task, Object, Performance_Qualitative, or
+    Performance_Quantitative, do not extract it.

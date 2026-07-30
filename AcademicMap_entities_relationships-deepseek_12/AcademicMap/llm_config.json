@@ -1,0 +1,11 @@
+{
+  "provider": "openai",
+  "model": "deepseek-v4-pro",
+  "embedding_model": "mxbai-embed-large",
+  "embedding_base_url": "http://localhost:11434/v1",
+  "embedding_api_key": "ollama",
+  "api_key_file": "",
+  "api_key": "",
+  "base_url": "https://api.deepseek.com",
+  "timeout": 240
+}

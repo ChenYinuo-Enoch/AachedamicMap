@@ -1,0 +1,25 @@
+{
+  "version": "deepseek_11_object-role-ontology-v2",
+  "source_version": "AcademicMap_entities_relationships-deepseek_10",
+  "purpose": "Clarify Object as the research/action object and add evidence-preserving Object relation coverage.",
+  "source_sha256": {
+    "entity_ontology": "9a5c48001335d9f1c20547c04ff039e8ba1b8516fab136b3d815e2ca4b0584f8",
+    "relation_ontology": "9d021f3a8046428b6b4a30649a6a364b57d86c1e4c86a987dfaca45bae062efa",
+    "extraction_prompt": "1ec683ba22f1791f9c83aa6809691c936472b06a02ca734e37c03944edca387a",
+    "relation_aliases": "87ff32a4b0b81bed4cae0806120c369cdbbb7f072fce3e780aca769861027e93"
+  },
+  "current_sha256": {
+    "entity_ontology": "0303033e85e386109da003f32a34a02cbef9000b5a555bf7dfe9b65c52d53204",
+    "relation_ontology": "9e380f2572ec5f1b5c4a0a29d310d3c79470f5febc22c87e7b2a70244217c237",
+    "extraction_prompt": "bd2fc6677b678b3d627ba844f91c41bb631dfa09a6ae8406d7308bbbc4ba2590",
+    "relation_aliases": "85efddfe77403ea98d4f125bdd64348f1344a06e919dc0af0cac98ae137d8a1d"
+  },
+  "unchanged_behavior": [
+    "six top-level entity types",
+    "entity type tie-break order",
+    "orphan keyword and relationship endpoint repair",
+    "model and sampling parameters",
+    "synonym resolution",
+    "concurrency and caches"
+  ]
+}
